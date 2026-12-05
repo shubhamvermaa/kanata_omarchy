@@ -1,0 +1,70 @@
+;; ==============================================================================
+;; Kanata Configuration for Omarchy / Hyprland
+;; ==============================================================================
+;; Features:
+;; 1. CapsLock:
+;;    - Tap  -> Escape
+;;    - Hold -> Navigation Layer:
+;;              - h/j/k/l -> Left/Down/Up/Right
+;;              - f       -> Focus/cycle Firefox (Hyper+F: Super+Ctrl+Alt+Shift+F)
+;;              - p       -> Focus/cycle Firefox (Hyper+P: Super+Ctrl+Alt+Shift+P)
+;;              - g       -> Focus/cycle Gemini WebApp (Hyper+G: Super+Ctrl+Alt+Shift+G)
+;;              - c       -> Focus/cycle ChatGPT WebApp (Hyper+C: Super+Ctrl+Alt+Shift+C)
+;;              - n       -> Focus/cycle Notion WebApp (Hyper+N: Super+Ctrl+Alt+Shift+N)
+;;              - t       -> Focus/cycle Ghostty Terminal (Hyper+T: Super+Ctrl+Alt+Shift+T)
+;;              - e       -> Focus/cycle Files/Nautilus (Hyper+E: Super+Ctrl+Alt+Shift+E)
+;;              - v       -> Focus/cycle Antigravity IDE (Hyper+V: Super+Ctrl+Alt+Shift+V)
+;;              - x       -> Focus/cycle Omaview (Hyper+X: Super+Ctrl+Alt+Shift+X)
+;;              - o       -> Initiate OCR (Hyper+O: Super+Ctrl+Alt+Shift+O)
+;; 2. Modifier Swap:
+;;    - Left Ctrl -> Left Alt
+;;    - Left Alt  -> Left Ctrl
+;; 3. All other keys pass through unchanged.
+;; ==============================================================================
+
+(defcfg
+  process-unmapped-keys yes
+  concurrent-tap-hold yes
+)
+
+(defsrc
+  caps
+  lctl lalt
+  h    j    k    l    f    g    c    n    t    e    v    x    o    p
+)
+
+(defvar
+  tap-time  150
+  hold-time 150
+)
+
+(defalias
+  nav (layer-toggle nav)
+  
+  ;; Caps Lock: tap = Escape, hold = Navigation layer
+  caps-mod (tap-hold $tap-time $hold-time esc @nav)
+
+  ;; Application & WebApp switch aliases (True Hyper: Super + Ctrl + Alt + Shift)
+  switch-ff          (multi lmet lctl lalt lsft f)
+  switch-ff-p        (multi lmet lctl lalt lsft p)
+  switch-gemini      (multi lmet lctl lalt lsft g)
+  switch-chatgpt     (multi lmet lctl lalt lsft c)
+  switch-notion      (multi lmet lctl lalt lsft n)
+  switch-ghostty     (multi lmet lctl lalt lsft t)
+  switch-files       (multi lmet lctl lalt lsft e)
+  switch-antigravity (multi lmet lctl lalt lsft v)
+  switch-omaview     (multi lmet lctl lalt lsft x)
+  ocr                (multi lmet lctl lalt lsft o)
+)
+
+(deflayer base
+  @caps-mod
+  lalt lctl
+  _    _    _    _    _    _    _    _    _    _    _    _    _    _
+)
+
+(deflayer nav
+  _
+  _    _
+  left down up   right @switch-ff @switch-gemini @switch-chatgpt @switch-notion @switch-ghostty @switch-files @switch-antigravity @switch-omaview @ocr @switch-ff-p
+)
